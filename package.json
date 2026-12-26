@@ -1,0 +1,20 @@
+{
+  "name": "muse-on-alexa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Talk to your own Muse agent through Alexa / Habla con tu Muse a través de Alexa",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "db:create": "wrangler d1 create muse-on-alexa",
+    "db:schema": "wrangler d1 execute muse-on-alexa --remote --file=schema.sql",
+    "deploy": "wrangler deploy",
+    "logs": "wrangler tail",
+    "test": "node test/test.mjs"
+  },
+  "devDependencies": {
+    "miniflare": "4.20260730.0",
+    "wrangler": "^4.0.0"
+  }
+}

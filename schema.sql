@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS preguntas (id TEXT PRIMARY KEY, texto TEXT NOT NULL, creada INTEGER NOT NULL, entregada INTEGER, ultimo_intento INTEGER, respuesta TEXT, respondida INTEGER, audio BLOB);
+CREATE INDEX IF NOT EXISTS preguntas_creada ON preguntas (creada);
+CREATE TABLE IF NOT EXISTS voz_uso (dia TEXT PRIMARY KEY, caracteres INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS voz_fija (clave TEXT PRIMARY KEY, audio BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS estado (clave TEXT PRIMARY KEY, valor INTEGER NOT NULL);

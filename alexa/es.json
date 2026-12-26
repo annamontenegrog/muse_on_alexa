@@ -1,0 +1,350 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "mi muse",
+      "intents": [
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.PauseIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.ResumeIntent",
+          "samples": []
+        },
+        {
+          "name": "RespuestaIntent",
+          "slots": [],
+          "samples": [
+            "qué respondió",
+            "qué contestó",
+            "qué dijo",
+            "qué me respondió",
+            "qué me contestó",
+            "si ya respondió",
+            "si ya contestó",
+            "la respuesta",
+            "cuál fue la respuesta",
+            "repite la respuesta"
+          ]
+        },
+        {
+          "name": "ConsultaIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "pregunta {consulta}",
+            "pregúntale {consulta}",
+            "consulta {consulta}",
+            "sobre {consulta}",
+            "acerca de {consulta}"
+          ]
+        },
+        {
+          "name": "QueIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "qué {consulta}"
+          ]
+        },
+        {
+          "name": "QueSubIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "que {consulta}"
+          ]
+        },
+        {
+          "name": "CualIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "cuál {consulta}"
+          ]
+        },
+        {
+          "name": "CualesIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "cuáles {consulta}"
+          ]
+        },
+        {
+          "name": "QuienIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quién {consulta}",
+            "quiénes {consulta}",
+            "a quién {consulta}",
+            "con quién {consulta}"
+          ]
+        },
+        {
+          "name": "ComoIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "cómo {consulta}"
+          ]
+        },
+        {
+          "name": "CuandoIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "cuándo {consulta}"
+          ]
+        },
+        {
+          "name": "DondeIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "dónde {consulta}",
+            "en dónde {consulta}"
+          ]
+        },
+        {
+          "name": "PorQueIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "por qué {consulta}"
+          ]
+        },
+        {
+          "name": "ParaQueIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "para qué {consulta}"
+          ]
+        },
+        {
+          "name": "CuantoIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "cuánto {consulta}"
+          ]
+        },
+        {
+          "name": "CuantaIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "cuánta {consulta}"
+          ]
+        },
+        {
+          "name": "CuantosIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "cuántos {consulta}"
+          ]
+        },
+        {
+          "name": "CuantasIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "cuántas {consulta}"
+          ]
+        },
+        {
+          "name": "SiIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "si {consulta}"
+          ]
+        },
+        {
+          "name": "AQueIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "a qué {consulta}"
+          ]
+        },
+        {
+          "name": "EnQueIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "en qué {consulta}"
+          ]
+        },
+        {
+          "name": "DeQueIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "de qué {consulta}"
+          ]
+        },
+        {
+          "name": "DimeIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "dime {consulta}",
+            "que me diga {consulta}",
+            "que me digas {consulta}"
+          ]
+        },
+        {
+          "name": "BuscaIntent",
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "busca {consulta}",
+            "que busque {consulta}",
+            "que me busque {consulta}"
+          ]
+        }
+      ],
+      "types": []
+    },
+    "dialog": {
+      "delegationStrategy": "SKILL_RESPONSE",
+      "intents": [
+        {
+          "name": "ConsultaIntent",
+          "confirmationRequired": false,
+          "prompts": {},
+          "slots": [
+            {
+              "name": "consulta",
+              "type": "AMAZON.SearchQuery",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.Consulta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "prompts": [
+      {
+        "id": "Elicit.Consulta",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿Qué le pregunto?"
+          }
+        ]
+      }
+    ]
+  }
+}

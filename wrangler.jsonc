@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "muse-on-alexa",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "ai": { "binding": "AI" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "muse-on-alexa",
+      // database_id de/from "npm run db:create"
+      "database_id": "YOUR_DATABASE_ID"
+    }
+  ],
+  "vars": {
+    // Cómo se llama tu Muse / Your Muse's name. Usa / Use: npm run setup -- "Pepe" es
+    "AGENT_NAME": "Muse",
+    // Idioma / Language: "es" | "en"
+    "LANGUAGE": "es",
+    // Voz / Voice. Vacío usa la predeterminada / Empty uses the default
+    "VOICE": "",
+    // Tu plan de Workers / Your Workers plan: "free" | "paid"
+    "PLAN": "free",
+    // "continuous" (recomendado / recommended) | "clips" (menos CPU / less CPU)
+    "AUDIO_MODE": "continuous",
+    // Tope de voz al día / Daily voice cap. Gratis hasta / Free up to ~3600
+    "DAILY_VOICE_CHARS": "2000"
+  }
+}
