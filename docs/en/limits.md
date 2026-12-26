@@ -48,9 +48,11 @@ On Workers Paid, anything over 10,000 neurons a day **is billed**. The cap only 
 
 - **Anyone near the Echo can ask.** If Muse has access to your email or calendar, it could read them out loud.
 - The skill tells Muse not to buy, send, delete or publish from Alexa. That's an instruction, not a technical block: also review your connectors' permissions in Muse.
-- Questions and answers stay in your database until you delete them:
+- Questions and answers are deleted after 7 days, when the next question comes in. Change it with `RETENTION_DAYS`. To delete them now:
   ```bash
   npx wrangler d1 execute muse-on-alexa --remote --command "DELETE FROM preguntas"
   ```
 - The text passes through Amazon, Cloudflare and Meta, under each one's terms.
+- **`/muse/check` is public by default.** Someone who finds your Worker's address can see whether a question is pending (not what it says) or make it look like Muse is awake. Writes are capped at one every 8 seconds. To close it, set a third key with `npx wrangler secret put HOOK_KEY` and have the hook send `Authorization: Bearer <key>`. The key stays in the hook's script, so don't reuse another one.
+- The request limit is approximate and works per Cloudflare location. It protects the database, but blocked requests still count towards your Workers quota.
 - Never commit keys to the repository. Use `wrangler secret put`.

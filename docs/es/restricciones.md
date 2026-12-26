@@ -48,9 +48,11 @@ En Workers Paid, lo que pase de las 10,000 neuronas diarias **se cobra**. El top
 
 - **Cualquiera cerca del Echo puede preguntar.** Si Muse tiene acceso a tu correo o agenda, podría leerlos en voz alta.
 - El skill le pide a Muse no comprar, enviar, borrar ni publicar desde Alexa. Es una instrucción, no un bloqueo técnico: revisa también los permisos de tus conectores en Muse.
-- Las preguntas y respuestas quedan en tu base de datos hasta que las borres:
+- Las preguntas y respuestas se borran a los 7 días, cuando llega la siguiente pregunta. Se cambia con `RETENTION_DAYS`. Para borrarlas ya:
   ```bash
   npx wrangler d1 execute muse-on-alexa --remote --command "DELETE FROM preguntas"
   ```
 - El texto pasa por Amazon, Cloudflare y Meta, según las condiciones de cada uno.
+- **`/muse/check` es pública de forma predeterminada.** Quien encuentre la dirección de tu Worker puede saber si hay una pregunta pendiente (no qué dice) o hacer que Muse parezca despierto. Solo se escribe una vez cada 8 segundos. Para cerrarla, pon una tercera clave con `npx wrangler secret put HOOK_KEY` y haz que el hook envíe `Authorization: Bearer <clave>`. Esa clave queda en el script del hook, así que no reutilices otra.
+- El límite de peticiones es aproximado y se cuenta por ubicación de Cloudflare. Protege la base de datos, pero las peticiones bloqueadas siguen contando en tu cuota de Workers.
 - Nunca subas claves al repositorio. Van con `wrangler secret put`.

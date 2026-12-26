@@ -23,6 +23,7 @@ Pega el `database_id` en `wrangler.jsonc`. Ahí mismo revisa:
 | `PLAN` | `free` o `paid` | Ajusta el ritmo de consultas a tu plan de Workers |
 | `AUDIO_MODE` | `continuous` o `clips` | `continuous` es el recomendado. `clips` gasta menos CPU por petición |
 | `DAILY_VOICE_CHARS` | número | Caracteres de voz al día. Con 2000 se queda dentro del cupo gratis |
+| `RETENTION_DAYS` | número | Días que se guardan las preguntas y respuestas. 7 si no lo cambias |
 
 ```bash
 npm run db:schema        # crea las tablas

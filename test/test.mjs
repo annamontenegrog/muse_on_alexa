@@ -27,7 +27,7 @@ const O = "https://muse.example.workers.dev";
 const SKILL = "amzn1.ask.skill.prueba";
 const VOZ = 6000; // bytes de la voz falsa
 
-async function crear(vars = {}) {
+async function crear(vars = {}, extra = {}) {
   const mf = new Miniflare({
     workers: [
       {
@@ -39,6 +39,7 @@ async function crear(vars = {}) {
         bindings: { PAGE_KEY: "p", MUSE_KEY: "m", ALEXA_SKILL_ID: SKILL, PLAN: "paid", AGENT_NAME: "Pepe", ...vars },
         d1Databases: { DB: "prueba" },
         wrappedBindings: { AI: "ia" },
+        ...extra,
         outboundService: (q) => {
           const pem = certs[new URL(q.url).pathname];
           return new Response(pem ?? "", { status: pem ? 200 : 404 });
@@ -165,6 +166,43 @@ try {
   assert.match((await d.alexa({ type: "LaunchRequest" })).r.outputSpeech.text, /^Aquí está Muse/);
 } finally {
   await d.mf.dispose();
+}
+
+// Endurecimiento / Hardening
+const h = await crear({ HOOK_KEY: "h" }, { ratelimits: { LIMITER: { namespace_id: "1", simple: { limit: 40, period: 60 } } } });
+try {
+  const chunked = (ruta, headers = {}) =>
+    h.pedir(ruta, { method: "POST", duplex: "half", headers, body: new ReadableStream({ pull(c) { c.enqueue(new Uint8Array(20000).fill(32)); if ((this.n = (this.n ?? 0) + 1) > 9) c.close(); } }) });
+  assert.equal((await chunked("/questions", { authorization: "Bearer p" })).status, 413);
+  assert.equal((await chunked("/alexa", { "signature-256": "x", signaturecertchainurl: "x" })).status, 413);
+
+  const hook = { headers: { authorization: "Bearer h" } };
+  assert.equal((await h.pedir("/muse/check")).status, 401);
+  assert.equal((await h.pedir("/muse/pending", hook)).status, 401);
+  assert.equal((await h.pedir("/muse/check", hook)).status, 200);
+  const latido = () => h.db.prepare("SELECT valor FROM estado").first("valor");
+  const antes = await latido();
+  await new Promise((r) => setTimeout(r, 20));
+  await h.pedir("/muse/check", hook);
+  assert.equal(await latido(), antes);
+
+  const vieja = "33333333-3333-4333-8333-333333333333";
+  await h.db.prepare("INSERT INTO preguntas (id, texto, creada) VALUES (?, 'x', ?)").bind(vieja, Date.now() - 11 * 60000).run();
+  assert.equal((await h.pedir(`/audio/live/${vieja}.mp3`)).status, 404);
+  await h.db.prepare("UPDATE preguntas SET creada = ? WHERE id = ?").bind(Date.now() - 8 * 86400000, vieja).run();
+  await h.post("/questions", "p", { text: "nueva" });
+  assert.equal(await h.db.prepare("SELECT COUNT(*) n FROM preguntas").first("n"), 1);
+
+  const pagina = await h.pedir("/");
+  const nonce = /'nonce-([^']+)'/.exec(pagina.headers.get("content-security-policy"))[1];
+  assert.ok((await pagina.text()).includes(`<script nonce="${nonce}">`));
+
+  const estados = [];
+  for (let i = 0; i < 45; i++) estados.push((await h.pedir("/audio/wait.mp3")).status);
+  assert.ok(estados.includes(429));
+  assert.equal((await h.alexa({ type: "LaunchRequest" })).status, 200);
+} finally {
+  await h.mf.dispose();
 }
 
 // Cada intent con texto libre del modelo debe existir en el Worker

@@ -49,7 +49,7 @@ Guide: `docs/en/1-cloudflare.md`.
 
 **Check:** `npx wrangler secret list` shows both, and `GET /muse/check` returns `{"pending":false}`. If your HTTP client gets a 403, use a browser User-Agent.
 
-Without a terminal, you can use a connector or the Cloudflare dashboard. The Worker needs: ES module, `nodejs_compat`, D1 binding `DB`, Workers AI binding `AI`, the variables in `wrangler.jsonc` and the three secrets.
+Without a terminal, you can use a connector or the Cloudflare dashboard. The Worker needs: ES module, `nodejs_compat`, D1 binding `DB`, Workers AI binding `AI`, a rate limit binding `LIMITER`, the variables in `wrangler.jsonc` and the three secrets.
 
 ## Stage 2: Muse
 
@@ -108,6 +108,7 @@ Sum up in a few lines: what works, what couldn't be tested, how to use it, that 
 - If you add an intent, put it in `alexa/es.json` or `alexa/en.json` and also in `prefijos`.
 - Keep the English and Spanish guides in step.
 - Don't remove the signature, timestamp and Skill ID checks on `/alexa`.
-- `/muse/check` is public on purpose: it must never return a question's content.
+- `/muse/check` is public on purpose: it must never return a question's content. `HOOK_KEY` closes it, but it's optional because hooks can't read Muse's secure store.
+- Read request bodies with `leerCuerpo`: `Content-Length` can be missing.
 - The first reply to Alexa must go out in under 8 seconds.
 - The silent MP3 and the voice share a format (24 kHz, mono, 48 kbps). If you change the voice, check that this still holds.

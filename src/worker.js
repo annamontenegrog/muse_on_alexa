@@ -6,7 +6,9 @@
 //   Secret      -> MUSE_KEY  (para que Muse lea preguntas y entregue respuestas)
 //   Secret      -> ALEXA_SKILL_ID (el Worker solo acepta peticiones de esa skill)
 //   Binding AI  -> AI (convierte las respuestas en voz)
-// Opcionales (wrangler.jsonc): AGENT_NAME, LANGUAGE, VOICE, PLAN, AUDIO_MODE y DAILY_VOICE_CHARS.
+//   Secret opcional -> HOOK_KEY (cierra /muse/check)
+//   Binding LIMITER -> límite de peticiones por IP
+// Opcionales (wrangler.jsonc): AGENT_NAME, LANGUAGE, VOICE, PLAN, AUDIO_MODE, DAILY_VOICE_CHARS y RETENTION_DAYS.
 // Guías: docs/es y docs/en. Los comentarios están en español.
 
 import { X509Certificate } from "node:crypto";
@@ -15,6 +17,7 @@ const MAX_TEXTO = 2000;
 const MAX_RESPUESTA = 8000;
 const MAX_CUERPO = 40000;
 const REINTENTO_MS = 10 * 60 * 1000; // si Muse no responde en 10 min, se le vuelve a entregar
+const VIVO_CADUCA_MS = 10 * 60 * 1000; // el audio de una pregunta solo se puede pedir en los primeros 10 minutos
 const CADUCA_MS = 24 * 60 * 60 * 1000; // no se entregan preguntas de hace más de un día
 
 export default {
@@ -33,9 +36,18 @@ async function manejar(request, env, ctx) {
   const url = new URL(request.url);
   const ruta = `${request.method} ${url.pathname}`;
 
+  // Límite por IP. Alexa no pasa por aquí: sus peticiones van firmadas.
+  if (env.LIMITER && ruta !== "POST /alexa") {
+    const { success } = await env.LIMITER.limit({ key: request.headers.get("cf-connecting-ip") ?? "sin-ip" });
+    if (!success) throw new ErrorHttp(429, "Demasiadas peticiones. Espera un minuto.");
+  }
+
   if (ruta === "GET /") {
-    return new Response(PAGINA, {
+    const nonce = crypto.randomUUID();
+    return new Response(PAGINA.replace("<script>", `<script nonce="${nonce}">`).replace("<style>", `<style nonce="${nonce}">`), {
       headers: {
+        "content-security-policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+        "x-content-type-options": "nosniff",
         "content-type": "text/html; charset=utf-8",
         "cache-control": "no-store",
         "x-frame-options": "DENY",
@@ -51,7 +63,13 @@ async function manejar(request, env, ctx) {
   // --- Lado de Alexa ---
   if (ruta === "POST /alexa") return json(await atenderAlexa(request, env, url.origin));
   const vivo = url.pathname.match(/^\/audio\/live\/([0-9a-f-]{36})\.mp3$/);
-  if (request.method === "GET" && vivo) return audioContinuo(env, vivo[1], url.searchParams.has("told"));
+  if (request.method === "GET" && vivo) {
+    const p = await env.DB.prepare("SELECT 1 FROM preguntas WHERE id = ? AND creada > ?")
+      .bind(vivo[1], Date.now() - VIVO_CADUCA_MS)
+      .first();
+    if (!p) throw new ErrorHttp(404, "Ese audio ya no está disponible.");
+    return audioContinuo(env, vivo[1], url.searchParams.has("told"));
+  }
   if (ruta === "GET /audio/wait.mp3") return mp3(silencio());
   const fija = url.pathname.match(/^\/audio\/(ready|asleep)\.mp3$/);
   if (request.method === "GET" && fija) return mp3(await obtenerFija(env, fija[1]));
@@ -74,7 +92,7 @@ async function manejar(request, env, ctx) {
     await exigirClave(request, env.PAGE_KEY);
     const { text } = await leerJson(request);
     const limpio = validarTexto(text, "text", MAX_TEXTO);
-    return json({ id: await guardarPregunta(env.DB, limpio) }, 201);
+    return json({ id: await guardarPregunta(env, limpio) }, 201);
   }
 
   const consulta = url.pathname.match(/^\/questions\/([0-9a-f-]{36})$/);
@@ -94,9 +112,16 @@ async function manejar(request, env, ctx) {
   // --- Lado de Muse ---
   // Aviso público para el hook de Muse: solo dice si hay algo pendiente, nunca el contenido.
   if (ruta === "GET /muse/check") {
+    if (env.HOOK_KEY) await exigirClave(request, env.HOOK_KEY); // opcional; solo sirve para esta ruta
     const ahora = Date.now();
     // Cada consulta del timbre demuestra que Muse está despierto.
-    await env.DB.prepare("INSERT OR REPLACE INTO estado (clave, valor) VALUES ('latido', ?)").bind(ahora).run();
+    // Se guarda como mucho cada 8 segundos, por muchas peticiones que lleguen.
+    await env.DB.prepare(
+      `INSERT INTO estado (clave, valor) VALUES ('latido', ?1)
+       ON CONFLICT (clave) DO UPDATE SET valor = ?1 WHERE valor <= ?1 - 8000`,
+    )
+      .bind(ahora)
+      .run();
     const p = await env.DB.prepare(
       "SELECT 1 FROM preguntas WHERE respondida IS NULL AND creada > ? AND (ultimo_intento IS NULL OR ultimo_intento < ?) LIMIT 1",
     )
@@ -272,7 +297,7 @@ async function atenderAlexa(request, env, origen) {
   if (t.pideRespuesta.test(texto)) {
     return ultimaRespuesta(env, origen);
   }
-  const id = await guardarPregunta(env.DB, texto);
+  const id = await guardarPregunta(env, texto);
   return (await museDespierto(env.DB))
     ? esperar(env, id, origen, t.enviada)
     : esperar(env, id, origen, t.asleep, true);
@@ -486,8 +511,7 @@ async function verificarAlexa(request) {
   const firma = request.headers.get("signature-256");
   const direccion = request.headers.get("signaturecertchainurl");
   if (!firma || !direccion) throw new ErrorHttp(400, "Petición sin firma de Alexa.");
-  if (!(Number(request.headers.get("content-length")) <= 100000)) throw new ErrorHttp(413, "Mensaje demasiado grande.");
-  const bytes = await request.arrayBuffer();
+  const bytes = await leerCuerpo(request, 100000);
   let valida = false;
   try {
     const clave = await claveDeAmazon(direccion);
@@ -543,9 +567,14 @@ async function claveDeAmazon(direccion) {
 
 // ---------------------------------------------------------------- Base de datos
 
-async function guardarPregunta(db, texto) {
+async function guardarPregunta(env, texto) {
   const id = crypto.randomUUID();
-  await db.prepare("INSERT INTO preguntas (id, texto, creada) VALUES (?, ?, ?)").bind(id, texto, Date.now()).run();
+  const ahora = Date.now();
+  const dias = Number(env.RETENTION_DAYS) || 7; // el historial se borra solo
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO preguntas (id, texto, creada) VALUES (?, ?, ?)").bind(id, texto, ahora),
+    env.DB.prepare("DELETE FROM preguntas WHERE creada < ?").bind(ahora - dias * 86400000),
+  ]);
   return id;
 }
 
@@ -584,12 +613,36 @@ async function exigirClave(request, esperada) {
   if (!crypto.subtle.timingSafeEqual(a, b)) throw new ErrorHttp(401, "Clave incorrecta.");
 }
 
-async function leerJson(request) {
-  if (!(Number(request.headers.get("content-length")) <= MAX_CUERPO)) {
-    throw new ErrorHttp(413, "Mensaje demasiado grande.");
+// Cuenta los bytes mientras llegan: la cabecera Content-Length puede faltar.
+async function leerCuerpo(request, maximo) {
+  const partes = [];
+  let total = 0;
+  if (request.body) {
+    const lector = request.body.getReader();
+    while (true) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maximo) {
+        await lector.cancel().catch(() => {});
+        throw new ErrorHttp(413, "Mensaje demasiado grande.");
+      }
+      partes.push(value);
+    }
   }
+  const bytes = new Uint8Array(total);
+  let i = 0;
+  for (const p of partes) {
+    bytes.set(p, i);
+    i += p.byteLength;
+  }
+  return bytes;
+}
+
+async function leerJson(request) {
+  const bytes = await leerCuerpo(request, MAX_CUERPO);
   try {
-    const datos = await request.json();
+    const datos = JSON.parse(new TextDecoder().decode(bytes));
     if (datos && typeof datos === "object") return datos;
   } catch {}
   throw new ErrorHttp(400, "El cuerpo debe ser JSON.");

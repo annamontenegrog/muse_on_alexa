@@ -23,6 +23,7 @@ Paste the `database_id` into `wrangler.jsonc`. While you're there, check:
 | `PLAN` | `free` or `paid` | Matches the polling pace to your Workers plan |
 | `AUDIO_MODE` | `continuous` or `clips` | `continuous` is recommended. `clips` uses less CPU per request |
 | `DAILY_VOICE_CHARS` | number | Voice characters per day. 2000 stays within the free quota |
+| `RETENTION_DAYS` | number | Days that questions and answers are kept. 7 by default |
 
 ```bash
 npm run db:schema         # creates the tables

@@ -8,6 +8,8 @@
   "preview_urls": false,
   "observability": { "enabled": true },
   "ai": { "binding": "AI" },
+  // Peticiones por minuto y por IP / Requests per minute per IP
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "7301", "simple": { "limit": 120, "period": 60 } }],
   "d1_databases": [
     {
       "binding": "DB",
@@ -28,6 +30,8 @@
     // "continuous" (recomendado / recommended) | "clips" (menos CPU / less CPU)
     "AUDIO_MODE": "continuous",
     // Tope de voz al día / Daily voice cap. Gratis hasta / Free up to ~3600
-    "DAILY_VOICE_CHARS": "2000"
+    "DAILY_VOICE_CHARS": "2000",
+    // Días que se guardan las preguntas / Days questions are kept
+    "RETENTION_DAYS": "7"
   }
 }
