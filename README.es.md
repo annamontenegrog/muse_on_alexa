@@ -9,8 +9,11 @@ Le preguntas algo a Alexa, la pregunta llega a **tu** agente [Muse](https://muse
 Si a tu Muse le pusiste "Pepe", suena así:
 
 > **Tú:** "Alexa, pregúntale a mi Pepe cuál es la capital de Colombia"
+>
 > **Alexa:** "Listo, ya le pregunté a Pepe."
+>
 > *(unos 15 a 40 segundos)*
+>
 > **Pepe:** "Pepe dice: La capital de Colombia es Bogotá."
 
 ## Elige el nombre

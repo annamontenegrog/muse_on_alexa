@@ -9,8 +9,11 @@ Ask Alexa a question, it goes to **your own** [Muse](https://muse.ai) agent, and
 If you named your Muse "Pepe", it sounds like this:
 
 > **You:** "Alexa, ask my Pepe what's the capital of Italy"
+>
 > **Alexa:** "Okay, I asked Pepe."
+>
 > *(about 15 to 40 seconds)*
+>
 > **Pepe:** "Pepe says: The capital of Italy is Rome."
 
 ## Pick the name
